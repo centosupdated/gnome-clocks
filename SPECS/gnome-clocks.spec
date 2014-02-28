@@ -1,6 +1,6 @@
 Name:           gnome-clocks
 Version:        3.8.2
-Release:        1%{?dist}
+Release:        8%{?dist}
 Summary:        Clock application designed for GNOME 3
 
 License:        GPLv2+
@@ -16,11 +16,31 @@ BuildRequires:  libnotify-devel
 BuildRequires:  vala-tools
 BuildRequires:  intltool desktop-file-utils glib2-devel
 
+# https://bugzilla.redhat.com/show_bug.cgi?id=1028079
+# Global menu has option "New" even when there's nothing to create
+Patch0:	remove-new-from-global-menu.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=1044472
+# [gnome-clocks] Translations incomplete
+Patch1: complete-l10n.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=1028079
+# Global menu has option "New" even when there's nothing to create
+Patch2: add-missing-resources.patch
+
 %description
 Clock application designed for GNOME 3
 
 %prep
 %setup -q
+
+%patch0 -p1 -b .remove-new-from-global-menu
+%patch1 -p2 -b .complete-l10n
+%patch2 -p1 -b .add-missing-resources
+
+# Force regeneration of resources.c to get this bug really fixed
+# https://bugzilla.redhat.com/show_bug.cgi?id=1028079
+rm src/resources.c
 
 %build
 %configure
@@ -57,6 +77,28 @@ fi
 
 
 %changelog
+* Fri Feb 28 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.2-8
+- Rebuild to build with -fstack-protector-strong (related: #1070808).
+
+* Wed Feb 26 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.2-7
+- Add missing resource files (related: #1028079).
+- Don't ignore removal of src/resources.c (related: #1028079).
+
+* Tue Feb 18 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.2-6
+- Force regeneration of resources.c (related: #1028079).
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.2-5
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.2-4
+- Mass rebuild 2013-12-27
+
+* Thu Dec 19 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.2-3
+- Complete translations (related: #1044472).
+
+* Thu Dec 12 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.2-2
+- Remove 'New' from global menu (related: 1028079).
+
 * Tue May 14 2013 Richard Hughes <rhughes@redhat.com> - 3.8.2-1
 - Update to 3.8.2
 
