@@ -1,32 +1,21 @@
 Name:           gnome-clocks
-Version:        3.8.2
-Release:        8%{?dist}
+Version:        3.14.1
+Release:        1%{?dist}
 Summary:        Clock application designed for GNOME 3
 
 License:        GPLv2+
 URL:            https://live.gnome.org/GnomeClocks
-Source0:        http://download.gnome.org/sources/gnome-clocks/3.8/%{name}-%{version}.tar.xz
+Source0:        http://download.gnome.org/sources/gnome-clocks/3.14/%{name}-%{version}.tar.xz
 
 BuildRequires:  gtk3-devel
 Buildrequires:  gobject-introspection-devel
 BuildRequires:  libcanberra-devel
-BuildRequires:  libgweather-devel
+BuildRequires:  libgweather-devel >= 3.13.91
 BuildRequires:  gnome-desktop3-devel
-BuildRequires:  libnotify-devel
 BuildRequires:  vala-tools
-BuildRequires:  intltool desktop-file-utils glib2-devel
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1028079
-# Global menu has option "New" even when there's nothing to create
-Patch0:	remove-new-from-global-menu.patch
-
-# https://bugzilla.gnome.org/show_bug.cgi?id=1044472
-# [gnome-clocks] Translations incomplete
-Patch1: complete-l10n.patch
-
-# https://bugzilla.gnome.org/show_bug.cgi?id=1028079
-# Global menu has option "New" even when there's nothing to create
-Patch2: add-missing-resources.patch
+BuildRequires:  intltool desktop-file-utils glib2-devel itstool
+BuildRequires:  geoclue2-devel
+BuildRequires:  geocode-glib-devel
 
 %description
 Clock application designed for GNOME 3
@@ -34,22 +23,14 @@ Clock application designed for GNOME 3
 %prep
 %setup -q
 
-%patch0 -p1 -b .remove-new-from-global-menu
-%patch1 -p2 -b .complete-l10n
-%patch2 -p1 -b .add-missing-resources
-
-# Force regeneration of resources.c to get this bug really fixed
-# https://bugzilla.redhat.com/show_bug.cgi?id=1028079
-rm src/resources.c
-
 %build
 %configure
 make V=1 %{?_smp_mflags}
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
-desktop-file-validate $RPM_BUILD_ROOT/%{_datadir}/applications/gnome-clocks.desktop
-%find_lang gnome-clocks
+desktop-file-validate $RPM_BUILD_ROOT/%{_datadir}/applications/org.gnome.clocks.desktop
+%find_lang gnome-clocks --with-gnome
 
 %post
 /bin/touch --no-create %{_datadir}/icons/hicolor %{_datadir}/icons/HighContrast &>/dev/null || :
@@ -72,11 +53,20 @@ fi
 %{_bindir}/gnome-clocks
 %{_datadir}/gnome-clocks
 %{_datadir}/icons/*/*/apps/gnome-clocks.png
-%{_datadir}/applications/gnome-clocks.desktop
+%{_datadir}/appdata/org.gnome.clocks.appdata.xml
+%{_datadir}/applications/org.gnome.clocks.desktop
+%{_datadir}/dbus-1/services/org.gnome.clocks.service
 %{_datadir}/glib-2.0/schemas/org.gnome.clocks.gschema.xml
+%dir %{_datadir}/gnome-shell/
+%dir %{_datadir}/gnome-shell/search-providers/
+%{_datadir}/gnome-shell/search-providers/org.gnome.clocks.search-provider.ini
 
 
 %changelog
+* Mon Mar 23 2015 Richard Hughes <rhughes@redhat.com> - 3.14.1-1
+- Update to 3.14.1
+- Resolves: #1174592
+
 * Fri Feb 28 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.2-8
 - Rebuild to build with -fstack-protector-strong (related: #1070808).
 
